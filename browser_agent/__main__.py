@@ -15,13 +15,15 @@ def show(step: Step) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="browser_agent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("demo")
+    d = sub.add_parser("demo")
+    d.add_argument("--trace", metavar="DIR", help="save a screenshot of every step here")
     r = sub.add_parser("run")
     r.add_argument("goal")
     r.add_argument("--url", required=True, help="page to start on; the agent stays on this site")
     r.add_argument("--allow", action="append", default=[], metavar="HOST", help="another host it may visit (repeatable)")
     r.add_argument("--max-steps", type=int, default=15)
     r.add_argument("--show", action="store_true", help="open a visible browser window")
+    r.add_argument("--trace", metavar="DIR", help="save a screenshot of every step here")
     args = p.parse_args(argv)
 
     if args.cmd == "demo":
@@ -30,10 +32,10 @@ def main(argv=None) -> int:
         goal = "find the free agents course, open unit 1"
         print(f"fixed policy, no model is called\ngoal: {goal}", file=sys.stderr)
         with serve_demo_site() as url:
-            result = run(goal, url + "index.html", Scripted(free_course_policy), on_step=show)
+            result = run(goal, url + "index.html", Scripted(free_course_policy), on_step=show, trace_dir=args.trace)
     else:
         try:
-            result = run(args.goal, args.url, Claude(), args.max_steps, set(args.allow), not args.show, show)
+            result = run(args.goal, args.url, Claude(), args.max_steps, set(args.allow), not args.show, show, args.trace)
         except ValueError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2

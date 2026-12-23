@@ -33,9 +33,12 @@ def test_observation_numbers_what_a_person_could_use(site):
     assert f'[{find(obs.render(), "Agents course")}] link "Agents course"' in obs.render()
 
 
-def test_reaches_the_goal_on_the_practice_site(site):
+def test_reaches_the_goal_on_the_practice_site(site, tmp_path):
     model = Scripted(free_course_policy)
-    result = run("find the free agents course, open unit 1", site + "index.html", model)
+    result = run("find the free agents course, open unit 1", site + "index.html", model, trace_dir=str(tmp_path))
+    shots = sorted(p.name for p in tmp_path.iterdir())                # one screenshot per step, page left untouched
+    assert shots == ["step-01-click.png", "step-02-type.png", "step-03-click.png", "step-04-click.png", "step-05-done.png"]
+    assert "outline" not in "".join(model.seen)
     assert result.success and result.stopped == "done"
     assert result.final_url.endswith("agents-unit-1.html")
     assert [s.action for s in result.steps] == ["click", "type", "click", "click"]
@@ -171,3 +174,4 @@ def test_a_model_refusal_ends_the_run_cleanly():
     claude.client = NS(messages=NS(create=lambda **k: NS(content=[], stop_reason="refusal")))
     action = claude.next_action("sys", "user", TOOLS)
     assert action.name == "done" and action.args["success"] is False
+

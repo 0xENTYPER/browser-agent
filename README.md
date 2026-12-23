@@ -3,6 +3,8 @@
 A browser agent in under 500 lines of Python: give it a goal and a start page, and it looks at the page, picks one
 action, checks what happened, and repeats until it can say it is done.
 
+![Figure 1. The demo run in a real headless browser, one frame per step with the target element outlined](media/run.gif)
+
 ```mermaid
 flowchart LR
   G[goal] --> O[observe<br/>URL, numbered elements, text]
@@ -40,7 +42,8 @@ export ANTHROPIC_API_KEY=...
 python -m browser_agent run "find the free agents course, open unit 1" --url https://example.com/learn --show
 ```
 
-`--show` opens a visible window. The model is set by `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`).
+`--show` opens a visible window, and `--trace DIR` saves a screenshot of every step with the element it acts on
+outlined (the recording above is made that way by `tools/make_media.py`). The model is set by `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`).
 
 ## What the model sees
 

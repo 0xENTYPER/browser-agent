@@ -129,6 +129,17 @@ class Browser:
         text = " ".join((self.page.inner_text("body") or "").split())
         return Observation(self.page.url, self.page.title(), elements, text[:MAX_TEXT], len(text) > MAX_TEXT)
 
+    def screenshot(self, path: str, highlight: int | None = None) -> None:
+        """Save what the tab shows. With `highlight`, the numbered element is outlined in the picture only."""
+        loc = self._locate(highlight) if highlight is not None else None
+        if loc is not None:
+            loc.evaluate("el => { el.dataset.agentOutline = el.style.outline; el.style.outline = '3px solid #7748b8'; el.style.outlineOffset = '3px'; }")
+        try:
+            self.page.screenshot(path=path)
+        finally:
+            if loc is not None:
+                loc.evaluate("el => { el.style.outline = el.dataset.agentOutline; el.style.outlineOffset = ''; delete el.dataset.agentOutline; }")
+
     # --- actions: each returns a short plain-language result for the model -------------------------------
 
     def navigate(self, url: str) -> str:

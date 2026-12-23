@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -133,12 +134,16 @@ def _execute(browser: Browser, action: Action) -> str:
 
 
 def run(goal: str, start_url: str, model: Model, max_steps: int = 15, allow: set[str] | None = None,
-        headless: bool = True, on_step=None) -> Result:
-    """Work towards `goal` starting at `start_url`. The browser stays on the start site unless `allow` adds hosts."""
+        headless: bool = True, on_step=None, trace_dir: str | None = None) -> Result:
+    """Work towards `goal` starting at `start_url`. The browser stays on the start site unless `allow` adds hosts.
+    With `trace_dir`, a screenshot is saved before every action (its target outlined) and one at the end."""
     hosts = {host_of(start_url)} | {h.lower() for h in (allow or set())}
     if not host_of(start_url):
         raise ValueError(f"not a web address: {start_url!r}")
     steps: list[Step] = []
+    shots = Path(trace_dir) if trace_dir else None
+    if shots:
+        shots.mkdir(parents=True, exist_ok=True)
     with Browser(hosts, headless) as browser:
         first = browser.navigate(start_url)
         if first != "ok":
@@ -148,6 +153,8 @@ def run(goal: str, start_url: str, model: Model, max_steps: int = 15, allow: set
         for n in range(1, max_steps + 1):
             action = model.next_action(SYSTEM, _prompt(goal, steps, obs), TOOLS)
             if action.name == "done":
+                if shots:
+                    browser.screenshot(str(shots / f"step-{n:02d}-done.png"))
                 success = action.args.get("success") is True
                 return Result(success, str(action.args.get("answer", "")), "done", steps, obs.url)
             key = (obs.fingerprint(), action.name, str(sorted(action.args.items())))
@@ -155,6 +162,9 @@ def run(goal: str, start_url: str, model: Model, max_steps: int = 15, allow: set
             if repeats[key] > 2:                     # same page, same action, third time: it is not getting anywhere
                 return Result(False, f"Stopped: repeating {action.name} on the same page without progress.", "stuck", steps, obs.url)
             target = next((e["name"] for e in obs.elements if e["ref"] == action.args.get("ref")), "")
+            if shots:
+                ref = action.args.get("ref")
+                browser.screenshot(str(shots / f"step-{n:02d}-{action.name}.png"), ref if isinstance(ref, int) else None)
             result = _execute(browser, action)
             step = Step(n, obs.url, action.name, action.args, result, target)
             steps.append(step)
