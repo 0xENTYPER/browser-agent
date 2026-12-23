@@ -1,0 +1,22 @@
+[project]
+name = "browser-agent"
+version = "0.1.0"
+description = "A browser agent: a goal, a loop of look-act-check with Claude tool use, and hard limits on where it can go"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ENTYPER" }]
+dependencies = ["playwright>=1.45", "anthropic>=0.40"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["browser_agent*"]
+
+[tool.setuptools.package-data]
+browser_agent = ["demo_site/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

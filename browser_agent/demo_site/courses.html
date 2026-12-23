@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Courses | Learn Hub</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="courses.html">Courses</a><a href="account.html">Account</a></nav>
+<h1>Courses</h1>
+<label for="q">Filter courses</label> <input id="q" type="search" placeholder="type and press Enter">
+<p id="count"></p>
+<div id="list">
+<div class="card"><span class="price">$49</span><a href="course-rag.html">Retrieval in practice</a><p>Embeddings, evaluation and reranking.</p></div>
+<div class="card"><span class="price">Free</span><a href="course-agents.html">Agents course</a><p>Build agents that plan, act and check their work.</p></div>
+<div class="card"><span class="price">$79</span><a href="course-agents-pro.html">Agents in production</a><p>Tracing, cost control and guardrails.</p></div>
+<div class="card"><span class="price">$29</span><a href="course-prompts.html">Prompt design</a><p>Writing instructions that models follow.</p></div>
+</div>
+<script>
+const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')];
+q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=q.value.toLowerCase();let n=0;
+cards.forEach(c=>{const s=c.innerText.toLowerCase().includes(t);c.style.display=s?'':'none';n+=s});
+document.getElementById('count').textContent=n+' of '+cards.length+' courses shown';});
+</script></body></html>
